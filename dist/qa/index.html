@@ -222,7 +222,7 @@ main{max-width:1100px;margin:0 auto;padding:26px 20px 10px}
 <button id="topBtn" title="回到顶部">↑</button>
 <div class="toast" id="toast"></div>
 
-<script src="qa_data.js?v=20261201082013"></script>
+<script src="qa_data.js?v=20261201082626"></script>
 <script>
 (function(){
   "use strict";
@@ -662,6 +662,19 @@ main{max-width:1100px;margin:0 auto;padding:26px 20px 10px}
   syncTb(); window.addEventListener("resize",syncTb);
   setTimeout(syncTb,200); setTimeout(syncTb,900);
 
+  function scrollToEntry(el, tries){
+    var y=el.getBoundingClientRect().top+window.scrollY-Math.min(160,window.innerHeight*0.22);
+    var root=document.documentElement, prev=root.style.scrollBehavior;
+    root.style.scrollBehavior="auto";
+    window.scrollTo(0,Math.max(0,y));
+    root.style.scrollBehavior=prev;
+    if(tries>0){
+      setTimeout(function(){
+        var r=el.getBoundingClientRect();
+        if(r.top<0 || r.bottom>window.innerHeight){ scrollToEntry(el,tries-1); }
+      },350);
+    }
+  }
   function jumpToHash(){
     var hid=location.hash.slice(1);
     if(!hid) return;
@@ -669,15 +682,12 @@ main{max-width:1100px;margin:0 auto;padding:26px 20px 10px}
     for(var i=0;i<state.filtered.length;i++){
       if(state.filtered[i] && state.filtered[i].id===hid){ idx=i; break; }
     }
-    if(idx<0){ return; }
+    if(idx<0) return;
     if(idx>=state.shown){ state.shown=idx+PAGE; render(false); }
     setTimeout(function(){
       var target=document.getElementById(hid);
-      if(target){
-        target.scrollIntoView({block:"center"});
-        target.classList.add("flash");
-      }
-    },60);
+      if(target){ scrollToEntry(target,3); target.classList.add("flash"); }
+    },80);
   }
   if(location.hash) jumpToHash();
   window.addEventListener("hashchange",jumpToHash);
